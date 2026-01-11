@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Manajemen Transportasi | Dashboard Admin</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-sub: #64748b;
+            --border: #e2e8f0;
+            --shadow-hd: 0 4px 20px rgba(0,0,0,0.05);
+            --radius-lg: 16px;
+            --radius-md: 10px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--bg-page); 
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* --- NAVBAR --- */
+        .top-navbar {
+            background-color: white;
+            border-bottom: 1px solid var(--border);
+            padding: 12px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-box { display: flex; align-items: center; gap: 12px; }
+        .logo-box span { background: var(--primary); color: white; padding: 6px; border-radius: 8px; }
+        .logo-box h2 { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.5px; }
+
+        /* --- GRID LAYOUT FIX --- */
+        .main-content {
+            width: 95%;
+            max-width: 1500px;
+            margin: 32px auto;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 340px 1fr; /* Kolom form tetap, kolom tabel fleksibel */
+            gap: 24px;
+            align-items: start;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            padding: 24px;
+            box-shadow: var(--shadow-hd);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* --- FORM STYLING FIX (Mencegah geser ke kiri) --- */
+        .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; width: 100%; }
+        label { font-size: 0.7rem; font-weight: 800; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.5px; }
+
+        input, select {
+            width: 100% !important; /* Paksa input memenuhi lebar container form */
+            padding: 10px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 0.85rem;
+            background: #fff;
+        }
+
+        .btn {
+            padding: 12px 18px;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .btn-primary { background: var(--primary); color: white; width: 100%; }
+
+        /* --- PROGRESS BAR OKUPANSI --- */
+        .occ-container { min-width: 140px; }
+        .occ-label { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 800; margin-bottom: 6px; }
+        .occ-bg { height: 8px; background: #f1f5f9; border-radius: 10px; overflow: hidden; border: 1px solid #e2e8f0; }
+        .occ-fill { height: 100%; background: var(--primary); transition: width 0.5s ease-out; }
+
+        /* --- TABLE --- */
+        .table-wrap { border-radius: var(--radius-md); border: 1px solid var(--border); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; text-align: left; background: white; }
+        th { background: #f8fafc; padding: 14px 16px; font-size: 0.7rem; font-weight: 800; color: var(--text-sub); text-transform: uppercase; border-bottom: 1px solid var(--border); }
+        td { padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 0.85rem; vertical-align: middle; }
+
+        .badge { padding: 4px 8px; border-radius: 6px; font-size: 0.65rem; font-weight: 800; text-transform: uppercase; }
+        .badge-bus { background: #eff6ff; color: #1e40af; }
+
+        .action-btns { display: flex; gap: 8px; justify-content: center; }
+        .icon-btn { padding: 8px; border-radius: 8px; border: 1px solid #e5e7eb; background: white; cursor: pointer; color: var(--text-sub); }
+
+        @media (max-width: 1200px) { .grid-container { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <nav class="top-navbar">
+        <div class="logo-box">
+            <span class="material-icons-sharp">grid_view</span>
+            <h2>TRANSPORTASI <span>ADMIN</span></h2>
+        </div>
+        <div style="display: flex; align-items: center; gap: 16px;">
+            <span style="font-size: 0.8rem; font-weight: 700;">Admin: <strong id="user-email"></strong></span>
+            <button id="logout-btn" class="btn" style="background: #fee2e2; color: var(--danger); padding: 8px 16px;">Logout</button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="grid-container">
+            
+            <section class="card">
+                <div class="card-header"><span class="material-icons-sharp">edit_note</span> Input Data</div>
+                <form id="schedule-form">
+                    <input type="hidden" id="schedule-id">
+                    <div class="form-group">
+                        <label>Transport Type</label>
+                        <select id="transport_type" required>
+                            <option value="">Pilih Jenis</option>
+                            <option value="bus">Bus</option>
+                            <option value="kereta">Kereta</option>
+                            <option value="pesawat">Pesawat</option>
+                            <option value="kapal">Kapal</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Asal</label><input type="text" id="origin" required></div>
+                    <div class="form-group"><label>Tujuan</label><input type="text" id="destination" required></div>
+                    <div class="form-group"><label>Harga (IDR)</label><input type="number" id="price" required></div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div class="form-group"><label>Tanggal</label><input type="date" id="departure_date" required></div>
+                        <div class="form-group"><label>Waktu</label><input type="time" id="departure_time" required></div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px;">
+                        <div class="form-group"><label>Kapasitas</label><input type="number" id="capacity" required></div>
+                        <div class="form-group"><label>Tersedia</label><input type="number" id="available_seats" required></div>
+                    </div>
+                    <button type="submit" id="submit-btn" class="btn btn-primary">
+                        <span class="material-icons-sharp">save</span> SIMPAN DATA
+                    </button>
+                </form>
+            </section>
+
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <section class="card" style="padding: 16px 24px;">
+                    <div style="display: flex; gap: 12px; align-items: flex-end;">
+                        <div class="form-group" style="margin:0; flex: 1.5;"><label>Filter Tipe</label>
+                            <select id="filter-type">
+                                <option value="">Semua</option><option value="bus">Bus</option><option value="kereta">Kereta</option><option value="pesawat">Pesawat</option><option value="kapal">Kapal</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin:0; flex: 1;"><label>Filter Tanggal</label><input type="date" id="filter-date"></div>
+                        <button id="filter-btn" class="btn btn-primary" style="width: auto; height: 40px; padding: 0 20px;">Terapkan</button>
+                        <button id="refresh-btn" class="btn" style="background: #f1f5f9; height: 40px; padding: 0 15px;">Refresh</button>
+                    </div>
+                </section>
+
+                <section class="card" style="padding: 0; overflow: hidden;">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Service</th>
+                                    <th>Route</th>
+                                    <th>Departure</th>
+                                    <th>Pricing</th>
+                                    <th>Occupancy</th>
+                                    <th style="text-align: center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="schedules-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script src="/assets/helper.js"></script> 
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const session = getSession(); 
+            if (!session || session.role !== 'admin') { window.location.href = '/login.html'; return; }
+            document.getElementById('user-email').textContent = session.email;
+            const adminId = session.userId;
+
+            // FIX TAMPILAN TANGGAL: Menggunakan substring untuk memutus rantai timezone browser
+            const formatDateMurni = (dateStr) => {
+                if(!dateStr) return "-";
+                // Mengambil YYYY-MM-DD saja dari database (string mentah)
+                return dateStr.split('T')[0]; 
+            };
+
+            const renderTable = (data) => {
+                const tableBody = document.getElementById('schedules-table-body');
+                tableBody.innerHTML = '';
+                if (data.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 60px; color: var(--text-sub);">Data tidak ditemukan.</td></tr>';
+                    return;
+                }
+                data.forEach(item => {
+                    const row = tableBody.insertRow();
+                    const realPersen = Math.round((item.available_seats / item.capacity) * 100);
+                    row.innerHTML = `
+                        <td>
+                            <span class="badge badge-${item.transport_type}">${item.transport_type}</span>
+                            <div style="font-weight: 800; font-size: 0.6rem; color: var(--text-sub); margin-top: 5px;">ID #${item.id}</div>
+                        </td>
+                        <td><strong>${item.origin}</strong><br><small style="color: var(--text-sub)">→ ${item.destination}</small></td>
+                        <td><strong>${formatDateMurni(item.departure_date)}</strong><br><small style="color: var(--text-sub)">Jam ${item.departure_time.substring(0, 5)}</small></td>
+                        <td style="color: var(--success); font-weight: 800;">Rp ${item.price.toLocaleString()}</td>
+                        <td>
+                            <div class="occ-container">
+                                <div class="occ-label"><span>${item.available_seats}/${item.capacity}</span><span>${realPersen}%</span></div>
+                                <div class="occ-bg"><div class="occ-fill" style="width: ${realPersen}%"></div></div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="icon-btn" onclick='editLogic(${JSON.stringify(item)})'><span class="material-icons-sharp" style="font-size: 1rem; color: var(--warning)">edit</span></button>
+                                <button class="icon-btn" onclick="deleteLogic(${item.id})"><span class="material-icons-sharp" style="font-size: 1rem; color: var(--danger)">delete</span></button>
+                            </div>
+                        </td>`;
+                });
+            };
+
+            const fetchByFilter = async (customType = null) => {
+                const type = customType || document.getElementById('filter-type').value;
+                const date = document.getElementById('filter-date').value;
+                const query = new URLSearchParams();
+                if(type) query.append('type', type);
+                if(date) query.append('date', date);
+
+                try {
+                    const response = await fetch(`/admin/schedules?${query.toString()}`);
+                    const result = await response.json();
+                    if (response.ok) renderTable(result.data);
+                } catch (e) { console.error(e); }
+            };
+
+            window.deleteLogic = async (id) => {
+                const tanya = await Swal.fire({ title: 'Hapus?', text: 'Hapus permanen jadwal ini?', icon: 'warning', showCancelButton: true });
+                if (tanya.isConfirmed) {
+                    const res = await fetch(`/admin/schedules/${id}`, { method: 'DELETE', headers: { 'x-admin-id': adminId } });
+                    if (res.ok) { Swal.fire('Dihapus', '', 'success'); fetchByFilter(); }
+                }
+            };
+
+            window.editLogic = (item) => {
+                document.getElementById('submit-btn').innerHTML = '<span class="material-icons-sharp">sync</span> UPDATE JADWAL';
+                document.getElementById('schedule-id').value = item.id;
+                document.getElementById('transport_type').value = item.transport_type;
+                document.getElementById('origin').value = item.origin;
+                document.getElementById('destination').value = item.destination;
+                document.getElementById('price').value = item.price;
+                // Masukkan data tanggal murni ke input form agar tidak bergeser
+                document.getElementById('departure_date').value = formatDateMurni(item.departure_date);
+                document.getElementById('departure_time').value = item.departure_time.substring(0, 5);
+                document.getElementById('capacity').value = item.capacity;
+                document.getElementById('available_seats').value = item.available_seats;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            document.getElementById('schedule-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const id = document.getElementById('schedule-id').value;
+                const data = {
+                    transport_type: document.getElementById('transport_type').value, origin: document.getElementById('origin').value,
+                    destination: document.getElementById('destination').value, departure_date: document.getElementById('departure_date').value,
+                    departure_time: document.getElementById('departure_time').value + ":00", price: parseInt(document.getElementById('price').value),
+                    capacity: parseInt(document.getElementById('capacity').value), available_seats: parseInt(document.getElementById('available_seats').value)
+                };
+                const url = id ? `/admin/schedules/${id}` : '/admin/schedules';
+                const method = id ? 'PUT' : 'POST';
+                const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                if (res.ok) { 
+                    Swal.fire('Berhasil Disimpan', '', 'success'); 
+                    document.getElementById('schedule-form').reset(); 
+                    document.getElementById('schedule-id').value = '';
+                    document.getElementById('submit-btn').innerHTML = '<span class="material-icons-sharp">save</span> SIMPAN DATA';
+                    fetchByFilter(); 
+                }
+            });
+
+            document.getElementById('logout-btn').addEventListener('click', () => { logout(); window.location.href = '/login.html'; });
+            document.getElementById('filter-btn').addEventListener('click', () => fetchByFilter());
+            document.getElementById('refresh-btn').addEventListener('click', () => {
+                document.getElementById('filter-type').value = "";
+                document.getElementById('filter-date').value = "";
+                fetchByFilter("all");
+            });
+            
+            renderTable([]);
+        });
+    </script>
+</body>
+</html>

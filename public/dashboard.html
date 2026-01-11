@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TranspoAPI - Developer Portal</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-body: #f8fafc;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --text-main: #1e293b;
+            --text-light: #64748b;
+            --accent-kereta: #ef4444;
+            --accent-bus: #10b981;
+            --accent-pesawat: #f59e0b;
+            --accent-kapal: #0ea5e9;
+            --code-bg: #1e1e1e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--bg-body);
+            background-image: radial-gradient(circle at 0% 0%, #e0e7ff 0, transparent 50%), 
+                              radial-gradient(circle at 100% 100%, #f1f5f9 0, transparent 50%);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Navbar Style */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 50px;
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: var(--primary);
+            letter-spacing: -1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Header Section */
+        .hero-section {
+            margin-bottom: 60px;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            letter-spacing: -1.5px;
+            background: linear-gradient(90deg, #1e293b, #6366f1);
+            
+            -webkit-background-clip: text; 
+            background-clip: text;         
+            
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-text {
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        #user-email { color: var(--primary); font-weight: 600; }
+
+        /* Grid Layout */
+        .api-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            margin-bottom: 60px;
+        }
+
+        .api-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .api-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+            border-color: var(--primary);
+        }
+
+        .icon-box {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .api-card:hover .icon-box { transform: scale(1.1) rotate(-5deg); }
+
+        .api-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .api-card p {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 15px;
+            padding: 4px 12px;
+            border-radius: 100px;
+            background: #f1f5f9;
+        }
+
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+
+        /* Khusus Warna Icon & Badge */
+        .kereta { background: #fee2e2; color: var(--accent-kereta); }
+        .bus { background: #dcfce7; color: var(--accent-bus); }
+        .pesawat { background: #fef3c7; color: var(--accent-pesawat); }
+        .kapal { background: #e0f2fe; color: var(--accent-kapal); }
+
+        /* Section Code Preview */
+        .code-section {
+            background: var(--code-bg);
+            border-radius: 20px;
+            padding: 30px;
+            color: #fff;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 15px;
+        }
+
+        code {
+            font-family: 'Fira Code', monospace;
+            color: #818cf8;
+            font-size: 0.9rem;
+        }
+
+        .method { color: #34d399; font-weight: bold; margin-right: 10px; }
+
+        #logout-btn {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            padding: 10px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        #logout-btn:hover { background: #fee2e2; color: #ef4444; border-color: #fecaca; }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .api-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <nav>
+            <div class="logo">
+                <span class="material-icons-sharp">api</span>
+                TranspoAPI
+            </div>
+            <button id="logout-btn">
+                <span class="material-icons-sharp">logout</span> Keluar
+            </button>
+        </nav>
+
+        <header class="hero-section">
+            <h1>API Dashboard</h1>
+            <p class="welcome-text">Halo, <span id="user-email">...</span>. Kelola integrasi dan pantau endpoint transportasi Anda di sini.</p>
+        </header>
+
+        <div class="api-grid">
+            <a href="/kereta.html" class="api-card">
+                <div class="icon-box kereta">
+                    <span class="material-icons-sharp">train</span>
+                </div>
+                <h3>Kereta  API</h3>
+                <p>Akses jadwal kereta api nasional, rute, dan ketersediaan kursi secara real-time.</p>
+                <div class="status-badge">
+                    <div class="status-dot"></div> Stable
+                </div>
+            </a>
+
+            <a href="/bus.html" class="api-card">
+                <div class="icon-box bus">
+                    <span class="material-icons-sharp">directions_bus</span>
+                </div>
+                <h3>Bus API</h3>
+                <p>Data terminal, AKAP, dan jadwal bus antar kota dengan akurasi GPS tinggi.</p>
+                <div class="status-badge">
+                    <div class="status-dot"></div> Stable
+                </div>
+            </a>
+
+            <a href="/pesawat.html" class="api-card">
+                <div class="icon-box pesawat">
+                    <span class="material-icons-sharp">flight</span>
+                </div>
+                <h3>Pesawat API</h3>
+                <p>Informasi penerbangan domestik dan internasional serta status bandara.</p>
+                <div class="status-badge">
+                    <div class="status-dot"></div> Stable
+                </div>
+            </a>
+
+            <a href="/kapal.html" class="api-card">
+                <div class="icon-box kapal">
+                    <span class="material-icons-sharp">directions_boat</span>
+                </div>
+                <h3>Kapal API</h3>
+                <p>Jadwal kapal feri, logistik laut, dan estimasi waktu sandar pelabuhan.</p>
+                <div class="status-badge">
+                    <div class="status-dot"></div> Stable
+                </div>
+            </a>
+        </div>
+
+        <section class="code-section">
+            <div class="code-header">
+                <span>Quick Start Guide</span>
+                <span style="color: var(--text-light); font-size: 0.8rem;">Example Request</span>
+            </div>
+            <div style="overflow-x: auto;">
+                <code id="code-block">
+                    <span class="method">GET</span>localhost:3000/admin/schedules?type=kereta<br>
+                    Authorization: Bearer <span style="color: #fbbf24;">YOUR_API_KEY</span><br><br>
+                    <span style="color: #94a3b8;">// Response Example</span><br>
+                    {<br>
+                    &nbsp;&nbsp;"status": "success",<br>
+                    &nbsp;&nbsp;"data": [{ "id": "KAI-102", "name": "Argo Bromo Anggrek", "eta": "14:00" }]<br>
+                    }
+                </code>
+            </div>
+        </section>
+
+        <footer style="margin-top: 60px; text-align: center; color: var(--text-light); font-size: 0.85rem;">
+            <p>&copy; 2026 TranspoAPI Developer Hub &bull; Tugas Akhir PWS</p>
+        </footer>
+    </div>
+
+    <script src="/assets/helper.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Logika Session (Tetap seperti kode asli Anda)
+            const session = typeof getSession === 'function' ? getSession() : { email: 'developer@example.com' };
+            
+            if (!session && window.location.pathname !== '/login.html') {
+                window.location.href = '/login.html';
+                return;
+            }
+            
+            document.getElementById('user-email').textContent = session.email;
+            
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                if(typeof logout === 'function') logout();
+                window.location.href = '/login.html';
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal Kapal | Marine Ticketing Portal</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00838f; /* Deep Ocean Teal */
+            --primary-hover: #006064;
+            --accent: #00bcd4;
+            --bg: #f0f9ff;
+            --card: #ffffff;
+            --text-main: #0f172a;
+            --text-sub: #64748b;
+            --border: #e2e8f0;
+            --shadow-hd: 0 4px 20px rgba(0,0,0,0.06);
+            --radius-lg: 20px;
+            --radius-md: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text-main); min-height: 100vh; }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            background: white; border-bottom: 1px solid var(--border);
+            padding: 15px 40px; display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; color: var(--primary); }
+        .logo span { color: var(--accent); font-weight: 400; }
+
+        /* --- LAYOUT GRID --- */
+        .main-layout {
+            display: grid; grid-template-columns: 350px 1fr; gap: 30px;
+            width: 95%; max-width: 1600px; margin: 30px auto;
+        }
+
+        .sidebar { display: flex; flex-direction: column; gap: 20px; }
+        .content-area { display: flex; flex-direction: column; gap: 24px; }
+
+        .card { background: white; padding: 24px; border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow-hd); }
+        .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; font-weight: 800; font-size: 0.85rem; text-transform: uppercase; color: var(--primary); }
+
+        /* --- FORM STYLING --- */
+        .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+        label { font-size: 0.7rem; font-weight: 800; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.5px; }
+        input { padding: 12px; border: 1.5px solid var(--border); border-radius: var(--radius-md); font-family: inherit; font-size: 0.9rem; transition: 0.3s; background: #fafafa; width: 100%; }
+        input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 4px rgba(0, 131, 143, 0.1); background: white; }
+
+        .btn-main { background: var(--primary); color: white; border: none; padding: 14px; border-radius: var(--radius-md); font-weight: 700; width: 100%; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px; text-transform: uppercase; font-size: 0.8rem; }
+        .btn-main:hover { background: var(--primary-hover); transform: translateY(-1px); }
+
+        .key-display { background: #e0f7fa; border: 1px dashed var(--primary); color: var(--primary); padding: 12px; border-radius: 8px; font-family: monospace; font-size: 0.85rem; word-break: break-all; margin-top: 10px; text-align: center; }
+
+        /* --- TOOLBAR: FILTER & SORT --- */
+        .toolbar { display: flex; flex-direction: column; gap: 20px; }
+        .btn-pill { padding: 8px 16px; border-radius: 30px; border: 1.5px solid var(--border); background: white; font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: 0.2s; color: var(--text-sub); text-transform: uppercase; }
+        .btn-pill.active { background: var(--primary); border-color: var(--primary); color: white; }
+
+        /* --- TABLE & OKUPANSI HD --- */
+        .table-wrap { border-radius: var(--radius-md); border: 1px solid var(--border); overflow: hidden; background: white; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { background: #f8fafc; padding: 16px; font-size: 0.7rem; font-weight: 800; color: var(--text-sub); text-transform: uppercase; border-bottom: 1px solid var(--border); }
+        td { padding: 18px 16px; border-bottom: 1px solid var(--border); font-size: 0.9rem; vertical-align: middle; }
+
+        .occ-container { width: 160px; }
+        .occ-label { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 800; margin-bottom: 6px; color: var(--text-main); }
+        .occ-bg { height: 10px; background: #f1f5f9; border-radius: 20px; overflow: hidden; border: 1px solid #e2e8f0; }
+        .occ-fill { height: 100%; background: var(--primary); transition: width 0.6s ease; }
+
+        @media (max-width: 1100px) { .main-layout { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo"><span class="material-icons-sharp">sailing</span> MARINE-TIX <span>USER</span></div>
+        <button class="btn-pill" style="background:#fee2e2; color:#ef4444; border:none;" onclick="logoutUser()">Logout</button>
+    </nav>
+
+    <div class="main-layout">
+        <aside class="sidebar">
+            <section class="card">
+                <div class="card-header"><span class="material-icons-sharp">vpn_key</span> Otoritas API</div>
+                <button class="btn-main" id="get-key-btn">Generate Access Key</button>
+                <div class="key-display" id="key-display-output">Key belum dibuat...</div>
+            </section>
+
+            <section class="card">
+                <div class="card-header"><span class="material-icons-sharp">travel_explore</span> Cari Jadwal</div>
+                <div class="form-group"><label>API Access Key</label><input type="text" id="api-key-input" placeholder="Paste Key Anda"></div>
+                <div class="form-group"><label>Pelabuhan Asal</label><input type="text" id="origin-search" placeholder="Contoh: Tanjung Priok"></div>
+                <div class="form-group"><label>Pelabuhan Tujuan</label><input type="text" id="destination-search" placeholder="Contoh: Belawan"></div>
+                <button class="btn-main" id="fetch-schedules-btn">Cari Pelayaran</button>
+            </section>
+        </aside>
+
+        <main class="content-area">
+            <div class="toolbar">
+                <section class="card" id="filter-card" style="display:none; padding: 16px 24px;">
+                    <div style="display: flex; gap: 12px; align-items: flex-end;">
+                        <div class="form-group" style="margin:0; flex:1;"><label>Filter Tanggal</label><input type="date" id="date-filter"></div>
+                        <button class="btn-main" id="apply-filter-btn" style="width:auto; padding:0 24px; height:42px;">Apply Filter</button>
+                        <button class="btn-pill" id="clear-filter-btn" style="height:42px;">Reset</button>
+                    </div>
+                </section>
+
+                <section style="display: flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 0.75rem; font-weight: 800; color: var(--text-sub);">Urutkan:</span>
+                    <button class="btn-pill" id="sort-cheap">Termurah</button>
+                    <button class="btn-pill" id="sort-expensive">Termahal</button>
+                </section>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Detail Pelayaran</th>
+                            <th>Jadwal Berangkat</th>
+                            <th>Harga Tiket</th>
+                            <th>Okupansi Kapal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="schedules-table-body">
+                        <tr><td colspan="4" style="text-align:center; padding: 80px; color: var(--text-sub);">Hasil pelayaran akan muncul di sini.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script src="/assets/helper.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const session = getSession();
+            if (!session) { window.location.href = '/login.html'; return; }
+
+            let allSchedulesData = [];
+            const tableBody = document.getElementById('schedules-table-body');
+            const filterCard = document.getElementById('filter-card');
+
+            const renderTable = (data) => {
+                tableBody.innerHTML = '';
+                if (!data || data.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 60px;">Jadwal pelayaran tidak ditemukan.</td></tr>';
+                    return;
+                }
+                data.forEach(item => {
+                    // Fallback Kapasitas Pelni Standard jika tidak ada di API user
+                    const totalCapacity = 200; 
+                    const available = item.available_seats || 0;
+                    const percent = Math.round((available / totalCapacity) * 100);
+
+                    const row = tableBody.insertRow();
+                    row.innerHTML = `
+                        <td><strong>${item.origin}</strong><br><small style="color:var(--text-sub)">→ ${item.destination}</small></td>
+                        <td><strong>${item.departure_date.split('T')[0]}</strong><br><small style="color:var(--text-sub)">Jam ${item.departure_time.substring(0, 5)} WIB</small></td>
+                        <td style="color: #00838f; font-weight: 800; font-size: 1rem;">Rp ${item.price.toLocaleString()}</td>
+                        <td>
+                            <div class="occ-container">
+                                <div class="occ-label"><span>${available} / ${totalCapacity} Sisa</span><span>${percent}%</span></div>
+                                <div class="occ-bg"><div class="occ-fill" style="width: ${percent}%"></div></div>
+                            </div>
+                        </td>
+                    `;
+                });
+            };
+
+            const resetPills = () => document.querySelectorAll('.btn-pill').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById('sort-cheap').addEventListener('click', () => {
+                allSchedulesData.sort((a, b) => a.price - b.price);
+                renderTable(allSchedulesData);
+                resetPills(); document.getElementById('sort-cheap').classList.add('active');
+            });
+
+            document.getElementById('sort-expensive').addEventListener('click', () => {
+                allSchedulesData.sort((a, b) => b.price - a.price);
+                renderTable(allSchedulesData);
+                resetPills(); document.getElementById('sort-expensive').classList.add('active');
+            });
+
+            document.getElementById('fetch-schedules-btn').addEventListener('click', async () => {
+                const key = document.getElementById('api-key-input').value.trim();
+                const origin = document.getElementById('origin-search').value.trim();
+                const dest = document.getElementById('destination-search').value.trim();
+                if(!key) return Swal.fire('Error', 'API Key dibutuhkan!', 'error');
+
+                try {
+                    const res = await fetch(`/api/v1/schedules?service_type=kapal&origin=${origin}&destination=${dest}`, { headers: { 'x-api-key': key } });
+                    const result = await res.json();
+                    if(res.ok) {
+                        allSchedulesData = result.data;
+                        renderTable(allSchedulesData);
+                        filterCard.style.display = 'block';
+                    } else { Swal.fire('Gagal', result.message, 'error'); }
+                } catch (e) { Swal.fire('Error', 'Gagal terhubung ke server', 'error'); }
+            });
+
+            document.getElementById('apply-filter-btn').addEventListener('click', () => {
+                const selectedDate = document.getElementById('date-filter').value;
+                const filtered = allSchedulesData.filter(s => !selectedDate || s.departure_date.split('T')[0] === selectedDate);
+                renderTable(filtered);
+            });
+
+            document.getElementById('clear-filter-btn').addEventListener('click', () => {
+                document.getElementById('date-filter').value = '';
+                renderTable(allSchedulesData);
+            });
+
+            document.getElementById('get-key-btn').addEventListener('click', async () => {
+                const res = await fetch('/auth/api-key', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: session.userId, transport_type: 'kapal' }) });
+                const data = await res.json();
+                if(res.ok) {
+                    document.getElementById('key-display-output').textContent = data.api_key;
+                    document.getElementById('api-key-input').value = data.api_key;
+                }
+            });
+        });
+
+        function logoutUser() { logout(); window.location.href = '/login.html'; }
+    </script>
+</body>
+</html>
